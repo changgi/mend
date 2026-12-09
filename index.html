@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mend — 손상은 등급으로 말한다</title>
+<meta name="description" content="보존 상태 조사 대장을 검수합니다. 건마다 손상 유형·심도·면적·활성 여부·이전 보수·이용 압력을 견주어 100점으로 판정하고, 먼저 손댈 순서와 조치 계획을 남깁니다. 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/mend/">
+<meta name="theme-color" content="#f3f1ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mend">
+<meta property="og:title" content="손상은 등급으로 말한다">
+<meta property="og:description" content="손상 유형·심도·면적·활성 위험·이용 압력을 견주어 등급과 보수 순서를 남깁니다. 대장은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/mend/">
+<meta property="og:image" content="https://changgi.github.io/mend/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mend 화면 — 재질과 손상 유형 격자, 보수 우선순위">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mend — 손상은 등급으로 말한다">
+<meta name="twitter:description" content="심도·면적·활성 위험·이용 압력으로 등급과 보수 순서를. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/mend/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #8a5a1f; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">상태 조사 대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Mend 홈">
+      <span class="brand__mark" aria-hidden="true">MD</span>
+      <span class="brand__name"><b>Mend</b><span>보존 상태 조사 판정</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#depth">심도</a>
+      <a href="#matrix">격자</a>
+      <a href="#priority">순서</a>
+      <a href="#report">조서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Condition, graded</p>
+      <h1 id="hero-title">손상은<br>등급으로 말한다</h1>
+      <p class="lede">보존 상태 조사 대장을 그대로 넣으면, 건마다 손상 유형과 심도·면적, 아직 진행 중인 곰팡이와 충해, 이전 보수 이력과 이용 압력을 견주어 100점으로 판정합니다. 먼저 격리할 것, 보수할 것, 환경을 손볼 것을 나누어 순서를 남깁니다. 대장은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-busy" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 기준</a>
+      </div>
+      <ul class="proof">
+        <li><b>1–4</b><span>심도 등급</span></li>
+        <li><b>50%</b><span>넓은 손상</span></li>
+        <li><b>3</b><span>조치 묶음</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 상태 조사 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛기록원 2026 상태 조사</b>
+        <span>14건 · 6재질</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade" data-grade="D">D</span>
+          <span class="specimen__num">69.5</span>
+          <span class="specimen__unit">/ 100<br>즉시 격리 3건</span>
+        </div>
+        <ul class="axis-mini" aria-label="네 축">
+          <li data-on="0"><i></i>손상 심도</li>
+          <li data-on="0"><i></i>범위</li>
+          <li data-on="0"><i></i>활성 위험</li>
+          <li data-on="0"><i></i>조치·이용</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>등록번호</th><th>재질</th><th>손상</th></tr></thead>
+          <tbody>
+            <tr><td>규2201</td><td>종이</td><td>곰팡이</td></tr>
+            <tr><td>규2209</td><td>목재</td><td>충해</td></tr>
+            <tr><td>규2212</td><td>종이</td><td>수침</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>진행 중 <b>3건</b></span><span>평균 심도 <b>2.5</b></span><span>면적 합 <b>373%</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 대장</p>
+      <h2 id="input-title">상태 조사 대장을 그대로 넣으세요</h2>
+      <p class="sec__lede">한 행이 한 건(또는 한 묶음)입니다. 등록번호·재질·손상유형·면적·심도·활성·보수·이용 열만 있으면 되고, 쉼표와 탭을 모두 받습니다. 엑셀에서 복사한 표를 붙여넣어도 됩니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>보존 상태 조사 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-busy-2" type="button">표본 — 손볼 곳이 많은 조사</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 잘 관리된 조사</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">보존 상태 조사 대장</label>
+      <textarea id="doc-text" cols="120" rows="12" spellcheck="false"></textarea>
+      <div class="toolbar toolbar--after">
+        <label class="field" for="deep-input"><span>심각 기준(심도)</span></label>
+        <select class="text-input" id="deep-input">
+          <option value="2">2 이상</option>
+          <option value="3" selected>3 이상</option>
+          <option value="4">4만</option>
+        </select>
+        <label class="field" for="wide-input"><span>넓은 손상(%)</span></label>
+        <input class="text-input narrower" id="wide-input" type="number" min="10" max="100" step="5" value="50">
+        <label class="field" for="use-input"><span>이용 압력(회)</span></label>
+        <input class="text-input narrower" id="use-input" type="number" min="1" max="200" step="1" value="20">
+      </div>
+      <p class="hint" id="input-hint">머리글 <code>등록번호, 명칭, 재질, 손상유형, 면적, 심도, 활성, 보수, 이용</code> — 재질은 종이·사진·직물·금속·목재·도자, 손상은 곰팡이·충해·수침·산화·찢김·변색·열화·없음입니다. 활성·보수는 Y/N입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 조사로 무엇을 먼저 하나</h2>
+      <p class="sec__lede">점수는 네 축의 합입니다. 점수와 별도로, 이 대장으로는 알 수 없는 것(서고 환경, 생물 피해의 확산 경로, 보수 뒤 상태)을 늘 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>상태 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade" data-grade="D">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>네 축</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="depth" class="sec" aria-labelledby="depth-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 심도</p>
+      <h2 id="depth-title">어디가 가장 깊은가</h2>
+      <p class="sec__lede">막대는 심도별 건수입니다. 심도 3부터는 손대지 않으면 더 나빠지고, 4는 이미 정보가 사라지고 있는 상태입니다. 면적은 그 손상이 자료의 얼마를 덮는지를 봅니다.</p>
+    </div>
+
+    <ul class="kpis" id="depth-kpis">
+      <li class="kpi"><b id="k-items">0</b><span>조사한 건</span></li>
+      <li class="kpi"><b id="k-active">0</b><span>진행 중</span></li>
+      <li class="kpi"><b id="k-severe">0</b><span>심도 4</span></li>
+      <li class="kpi"><b id="k-area">—</b><span>평균 면적</span></li>
+    </ul>
+
+    <div class="panel">
+      <div class="panel__head"><h3>심도 분포</h3><span class="panel__note" id="depth-note">—</span></div>
+      <div class="depth-bars" id="depth-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>0–1</li>
+        <li data-k="watch"><i></i>2</li>
+        <li data-k="bad"><i></i>3</li>
+        <li data-k="worst"><i></i>4</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="matrix" class="sec sec--alt" aria-labelledby="matrix-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 격자</p>
+      <h2 id="matrix-title">재질마다 다른 손상</h2>
+      <p class="sec__lede">가로는 손상 유형, 세로는 재질입니다. 칸의 숫자는 건수이고, 색이 진할수록 그 칸의 평균 심도가 깊습니다. 곰팡이는 종이에, 충해는 목재와 직물에 몰리는 식으로 재질의 약점이 드러납니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>재질 × 손상 유형</h3><span class="panel__note" id="matrix-note">—</span></div>
+      <div class="heat-wrap">
+        <table class="heat" id="heat-table">
+          <thead><tr id="heat-head"><th>재질</th></tr></thead>
+          <tbody id="heat-body"></tbody>
+        </table>
+      </div>
+      <ul class="legend">
+        <li data-k="h0"><i></i>없음</li>
+        <li data-k="h1"><i></i>심도 1–2</li>
+        <li data-k="h2"><i></i>심도 3</li>
+        <li data-k="h3"><i></i>심도 4</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="priority" class="sec" aria-labelledby="priority-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 순서</p>
+      <h2 id="priority-title">먼저 손댈 세 묶음</h2>
+      <p class="sec__lede">진행 중인 손상은 격리, 심도 3 이상은 보수, 나머지는 환경과 재검사로 나눕니다. 긴급도는 심도·면적·활성 여부·이용 압력·보수 이력을 합쳐 매기며, 순서는 사람이 다시 정할 수 있습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>우선순위</h3><span class="panel__note" id="priority-note">—</span></div>
+      <div class="table-scroll">
+        <table class="grid grid--prio" id="prio-table">
+          <thead><tr><th>순위</th><th>등록번호</th><th>명칭</th><th>재질</th><th>손상</th><th>심도</th><th>면적</th><th>긴급도</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="toolbar">
+        <button class="btn small ghost" id="export-prio" type="button">우선순위 CSV</button>
+        <span class="hint" id="prio-status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="fixes" id="action-cards"></div>
+  </div>
+</section>
+
+<section id="report" class="sec sec--alt" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 조서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(심각 기준·넓은 손상 기준·이용 압력 기준)을 함께 적습니다. 이 조서는 서고 환경과 생물 피해의 확산 경로, 보수 뒤의 상태를 판정하지 않습니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">07 — 규칙</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>심도는 네 단계로 센다</h3>
+        <p>1은 겉의 변색, 2는 국부의 찢김과 얼룩, 3은 정보 일부가 가려진 상태, 4는 정보가 사라지고 있는 상태입니다. 등급은 기관이 쓰는 이름으로 바꿔 읽어도 되지만, 네 단계의 간격은 유지하세요.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>진행 중인 것을 먼저 본다</h3>
+        <p>곰팡이와 충해는 멈춘 것과 진행 중인 것이 다릅니다. 활성 표시가 Y면 심도가 낮아도 격리를 먼저 하고, 수침·산화는 재질과 만나면 활성에 준해 봅니다. 격리 없이 보수하면 같은 서고의 이웃이 함께 상합니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>대장은 남지 않는다</h3>
+        <p>붙여넣은 대장은 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 조서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 기관의 가상 수치입니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b4a6b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg>
+      <p>이 도구는 서고의 온·습도와 빛, 생물 피해가 어디서 번졌는지, 보수 뒤의 상태, 재질의 산성도 같은 것을 보지 못합니다. 손상은 사람이 눈으로 등급을 매긴 값을 그대로 받으므로, 조사자 사이의 등급 차이는 따로 맞춰 두세요.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Mend</strong>
+        <p>보존 상태 조사 대장에서 손상 심도·범위·활성 위험·조치 이력을 견주어 상태 점수와 보수 우선순위, 조서를 만드는 정적 페이지입니다. 대장을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/mend">GitHub 저장소</a>
+        <a href="https://github.com/changgi/mend/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/mend/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f7ecdc;color:#6f3f10">이 도구는 브라우저에서 대장을 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>

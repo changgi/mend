@@ -1,0 +1,11 @@
+id,title,material,damage,area,depth,active,repair,uses
+HB-2201,General affairs file,Paper,None,0,0,N,N,3
+HB-2202,Request register,Paper,Fade,4,1,N,N,2
+HB-2203,Outgoing mail ledger,Paper,None,0,0,N,N,5
+HB-2204,Event photo album,Photograph,Fade,8,1,N,N,1
+HB-2205,Portrait negatives,Photograph,None,0,0,N,N,0
+HB-2206,Ceremonial cloth,Textile,Fade,10,1,N,N,0
+HB-2207,Donated textile,Textile,None,0,0,N,N,2
+HB-2208,Bronze badge,Metal,Fade,5,1,N,N,0
+HB-2209,Woodblock print,Wood,None,0,0,N,N,4
+HB-2210,Ceramic plaque,Ceramic,Tear,3,1,N,N,0

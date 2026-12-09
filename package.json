@@ -1,0 +1,16 @@
+{
+  "name": "mend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mend — 보존 상태 조사 대장에서 손상 심도·범위·활성 위험·조치 이력을 견주어 상태 점수와 보수 우선순위를 만드는 정적 페이지 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}
