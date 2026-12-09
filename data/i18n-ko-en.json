@@ -23,7 +23,7 @@
   "손상은": "Damage",
   "등급으로 말한다": "speaks in grades",
   "보존 상태 조사 대장을 그대로 넣으면, 건마다 손상 유형과 심도·면적, 아직 진행 중인 곰팡이와 충해, 이전 보수 이력과 이용 압력을 견주어 100점으로 판정합니다. 먼저 격리할 것, 보수할 것, 환경을 손볼 것을 나누어 순서를 남깁니다. 대장은 저장되지도 전송되지도 않습니다.": "Paste the condition survey as it is: for every item Mend compares the damage type with its depth and extent, the mould and pests that are still active, earlier treatment and the pressure of use, and scores the survey out of 100. It splits what to isolate now, what to treat and what needs a change of environment, and leaves the order. The survey is neither stored nor sent.",
-  "바로 판정하기": "Judge the sample",
+  "바로 판정하기": "Try the sample",
   "내 대장 넣기": "Use my own survey",
   "판정 기준": "Grading rules",
   "심도 등급": "Depth grades",

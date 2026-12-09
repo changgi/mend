@@ -76,7 +76,7 @@
 "문장 복사": "Copy sentences",
 "문장마다 그 숫자가 나온 조건(심각 기준·넓은 손상 기준·이용 압력 기준)을 함께 적습니다. 이 조서는 서고 환경과 생물 피해의 확산 경로, 보수 뒤의 상태를 판정하지 않습니다.": "Every sentence carries the conditions that produced the number — the deep limit, the wide limit and the use-pressure limit. The report does not judge the store environment, how the damage spread, or the condition after treatment.",
 "바닥글 링크": "Footer links",
-"바로 판정하기": "Judge the sample",
+"바로 판정하기": "Try the sample",
 "발견한 것": "What was found",
 "버전": "Version",
 "범위": "Extent",
